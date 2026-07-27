@@ -23,6 +23,8 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+app.get('/health',(req,res) => res.status(200).json({ ok: true }))
+
 app.use(movieRoutes);
 app.use("/auth", authRoutes);
 

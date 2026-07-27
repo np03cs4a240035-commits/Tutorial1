@@ -1,11 +1,20 @@
 import * as AuthModel from "../models/authModel.js";
 import { generateToken } from "../utils/auth.js";
 
+const cookieOptions = {
+  httpOnly: true,
+  maxAge: 7 * 24 * 60 * 60 * 1000,
+  sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+  secure: process.env.NODE_ENV === "production",
+};
+
 export async function registerUser(req, res) {
   try {
     const user = await AuthModel.register(req.body);
 
     const token = generateToken(user);
+
+    res.cookie("jwtToken", token, cookieOptions);
 
     return res.status(201).json({
       message: "User registered successfully",
@@ -13,10 +22,11 @@ export async function registerUser(req, res) {
         _id: user._id,
         name: user.name,
         email: user.email,
-        token,
       },
     });
   } catch (error) {
+    console.error("Register error:", error);
+
     return res.status(400).json({
       message: error.message,
     });
@@ -37,16 +47,19 @@ export async function loginUser(req, res) {
 
     const token = generateToken(user);
 
+    res.cookie("jwtToken", token, cookieOptions);
+
     return res.status(200).json({
       message: "Login successful",
       data: {
         _id: user._id,
         name: user.name,
         email: user.email,
-        token,
       },
     });
   } catch (error) {
+    console.error("Login error:", error);
+
     return res.status(500).json({
       message: error.message,
     });

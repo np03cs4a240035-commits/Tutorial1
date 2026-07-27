@@ -1,11 +1,25 @@
-import { verifyToken } from '../utils/auth.js'
-const authenticate = (req, res, next) => {
-  const token = req.headers.authorization
-  if (!token || !token.startsWith('Bearer '))
-    return res.status(401).json({ error: 'Unauthorized' })
-  const isValid = verifyToken(token.split(' ')[1])
-  if (!isValid) return res.status(401).json({ error: 'Invalid Token' })
-  next()
-}
+import { verifyToken } from "../utils/auth.js";
 
-export default authenticate
+const authenticate = (req, res, next) => {
+  const token = req.cookies?.["jwt-token"];
+
+  if (!token) {
+    return res.status(401).json({
+      error: "Unauthorized",
+    });
+  }
+
+  const isValid = verifyToken(token);
+
+  if (!isValid) {
+    return res.status(401).json({
+      error: "Invalid Token",
+    });
+  }
+
+  req.user = isValid;
+
+  next();
+};
+
+export default authenticate;

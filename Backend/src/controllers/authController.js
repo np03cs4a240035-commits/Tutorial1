@@ -8,13 +8,13 @@ const cookieOptions = {
   secure: process.env.NODE_ENV === "production",
 };
 
-export async function registerUser(req, res) {
+export const registerUser = async (req, res) => {
   try {
     const user = await AuthModel.register(req.body);
 
     const token = generateToken(user);
 
-    res.cookie("jwtToken", token, cookieOptions);
+    res.cookie("jwt-token", token, cookieOptions);
 
     return res.status(201).json({
       message: "User registered successfully",
@@ -31,9 +31,9 @@ export async function registerUser(req, res) {
       message: error.message,
     });
   }
-}
+};
 
-export async function loginUser(req, res) {
+export const loginUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
@@ -47,7 +47,7 @@ export async function loginUser(req, res) {
 
     const token = generateToken(user);
 
-    res.cookie("jwtToken", token, cookieOptions);
+    res.cookie("jwt-token", token, cookieOptions);
 
     return res.status(200).json({
       message: "Login successful",
@@ -64,4 +64,4 @@ export async function loginUser(req, res) {
       message: error.message,
     });
   }
-}
+};

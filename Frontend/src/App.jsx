@@ -3,6 +3,8 @@ import { useState, useEffect } from "react";
 
 import Browse from "./pages/Browse";
 import Watchlist from "./pages/Watchlist";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
 
 import { getMovies } from "./api/movieApi";
 
@@ -36,7 +38,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <nav className="navbar">
-        <h2 className="logo">🎀 Movie Database</h2>
+        <Link to="/" className="logo">
+          🎀 Movie Database
+        </Link>
 
         <div className="nav-links">
           <Link to="/">Browse</Link>
@@ -44,10 +48,22 @@ export default function App() {
           <Link to="/watchlist">
             ❤️ Watchlist ({watchlist.length})
           </Link>
+
+          <Link to="/login" className="nav-login">
+            🔐 Login
+          </Link>
+
+          <Link to="/signup" className="nav-signup">
+            🎀 Sign Up
+          </Link>
         </div>
       </nav>
 
-      {isLoading && <p style={{ textAlign: "center" }}>Loading movies...</p>}
+      {isLoading && (
+        <p style={{ textAlign: "center" }}>
+          Loading movies...
+        </p>
+      )}
 
       {error.length > 0 && (
         <div style={{ color: "red", textAlign: "center" }}>
@@ -67,6 +83,10 @@ export default function App() {
             />
           }
         />
+
+        <Route path="/login" element={<Login />} />
+
+        <Route path="/signup" element={<Signup />} />
 
         <Route
           path="/watchlist"

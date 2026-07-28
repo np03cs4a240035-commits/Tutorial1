@@ -1,10 +1,10 @@
 import axios from "axios";
 
-const API_URL = import.meta.env.API_URL  || 'https://movie-database-5dt9.onrender.com'
+const APIURL = import.meta.env.APIURL  || 'https://movie-database-5dt9.onrender.com'
 
 export async function loginUser(userData) {
   const response = await axios.post(
-    `${API_URL}/auth/login`,
+    `${APIURL}/auth/login`,
     userData,
     {
       withCredentials: true,
@@ -16,7 +16,7 @@ export async function loginUser(userData) {
 
 export async function registerUser(userData) {
   const response = await axios.post(
-    `${API_URL}/auth/register`,
+    `${APIURL}/auth/register`,
     userData,
     {
       withCredentials: true,

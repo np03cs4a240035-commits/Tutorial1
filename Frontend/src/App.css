@@ -138,17 +138,36 @@ h1{
 }
 
 .form-row input,
-.form-row textarea{
+.form-row textarea,
+.form-row select{
   flex:1;
 }
 
 .movie-form input,
-.movie-form textarea{
+.movie-form textarea,
+.movie-form select{
   width:100%;
   padding:14px;
   border-radius:10px;
   border:1px solid #D7C8E4;
   font-size:15px;
+}
+
+.movie-form select{
+  background:white;
+  color:#333;
+  cursor:pointer;
+}
+
+.form-error{
+  background:#ffe5e5;
+  color:#c0392b;
+  border:1px solid #f5b5b5;
+  padding:10px 12px;
+  border-radius:8px;
+  margin-bottom:18px;
+  text-align:center;
+  font-size:14px;
 }
 
 .movie-form textarea{

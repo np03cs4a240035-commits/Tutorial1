@@ -1,5 +1,18 @@
 import { useState } from "react";
 
+const GENRES = [
+  "Action",
+  "Comedy",
+  "Drama",
+  "Horror",
+  "Romance",
+  "Sci-Fi",
+  "Animation",
+  "Fantasy",
+  "Thriller",
+  "Documentary",
+];
+
 function AddMovieForm({ addMovie }) {
   const [movie, setMovie] = useState({
     title: "",
@@ -10,6 +23,9 @@ function AddMovieForm({ addMovie }) {
     synopsis: ""
   });
 
+  const [error, setError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   const handleChange = (e) => {
     setMovie({
       ...movie,
@@ -17,8 +33,10 @@ function AddMovieForm({ addMovie }) {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    setError("");
 
     // Check if all fields are filled
     if (
@@ -32,33 +50,48 @@ function AddMovieForm({ addMovie }) {
       return;
     }
 
-    // Add new movie
-    addMovie({
-      id: Date.now(),
-      title: movie.title,
-      genre: movie.genre,
-      year: movie.year,
-      director: movie.director,
-      rating: Number(movie.rating),
-      synopsis: movie.synopsis,
-      cast: "Not Available",
-      image: `https://picsum.photos/300/400?random=${Date.now()}`
-    });
+    setIsSubmitting(true);
 
-    // Clear form
-    setMovie({
-      title: "",
-      genre: "",
-      year: "",
-      director: "",
-      rating: "",
-      synopsis: ""
-    });
+    try {
+      // Add new movie to the backend
+      await addMovie({
+        title: movie.title,
+        genre: movie.genre,
+        year: Number(movie.year),
+        director: movie.director,
+        rating: Number(movie.rating),
+        synopsis: movie.synopsis,
+        cast: "Not Available",
+        image: `https://picsum.photos/300/400?random=${Date.now()}`
+      });
+
+      // Clear form
+      setMovie({
+        title: "",
+        genre: "",
+        year: "",
+        director: "",
+        rating: "",
+        synopsis: ""
+      });
+
+      alert("✅ Movie added successfully!");
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+          err.response?.data?.errors?.[0]?.msg ||
+          "Failed to add movie. Make sure you are logged in."
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <form className="movie-form" onSubmit={handleSubmit}>
       <h2>➕ Add New Movie</h2>
+
+      {error && <div className="form-error">❌ {error}</div>}
 
       <div className="form-row">
         <input
@@ -69,13 +102,19 @@ function AddMovieForm({ addMovie }) {
           onChange={handleChange}
         />
 
-        <input
-          type="text"
+        <select
           name="genre"
-          placeholder="Genre"
           value={movie.genre}
           onChange={handleChange}
-        />
+        >
+          <option value="">Select Genre</option>
+
+          {GENRES.map((genre) => (
+            <option key={genre} value={genre}>
+              {genre}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className="form-row">
@@ -119,8 +158,8 @@ function AddMovieForm({ addMovie }) {
         />
       </div>
 
-      <button type="submit">
-        Add Movie
+      <button type="submit" disabled={isSubmitting}>
+        {isSubmitting ? "Adding..." : "Add Movie"}
       </button>
     </form>
   );

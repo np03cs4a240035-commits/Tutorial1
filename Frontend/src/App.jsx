@@ -6,7 +6,7 @@ import Watchlist from "./pages/Watchlist";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 
-import { getMovies } from "./api/movieApi";
+import { getMovies, addMovie, deleteMovie } from "./api/movieApi";
 import { logoutUser } from "./api/authApi";
 
 import "./App.css";
@@ -33,7 +33,12 @@ export default function App() {
     async function loadMovies() {
       try {
         const response = await getMovies();
-        setMovies(response.data);
+        setMovies(
+          response.data.map((movie) => ({
+            ...movie,
+            id: movie._id || movie.id,
+          }))
+        );
       } catch (err) {
         setError((prev) => [...prev, err.message]);
       } finally {
@@ -43,6 +48,23 @@ export default function App() {
 
     loadMovies();
   }, []);
+
+  const handleAddMovie = async (movie) => {
+    const response = await addMovie(movie);
+    const newMovie = response.data.data;
+
+    setMovies((prev) => [
+      ...prev,
+      { ...newMovie, id: newMovie._id || newMovie.id },
+    ]);
+
+    return newMovie;
+  };
+
+  const handleDeleteMovie = async (id) => {
+    await deleteMovie(id);
+    setMovies((prev) => prev.filter((movie) => movie.id !== id));
+  };
 
   const handleLogin = (userData) => {
     setUser(userData);
@@ -123,6 +145,8 @@ export default function App() {
               watchlist={watchlist}
               setWatchlist={setWatchlist}
               movies={movies}
+              addMovie={handleAddMovie}
+              deleteMovie={handleDeleteMovie}
             />
           }
         />

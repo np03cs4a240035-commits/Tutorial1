@@ -1,46 +1,43 @@
-import { useState, useEffect } from "react";
-
-import initialMovies from "../data/movies";
+import { useState } from "react";
 
 import MovieGrid from "../components/MovieGrid";
 import MovieDetail from "../components/MovieDetail";
 import AddMovieForm from "../components/AddMovieForm";
 import AIRecommendation from "../components/AIRecommendation";
 
-function Browse({ watchlist, setWatchlist, movies: dbMovies }) {
-
-  const [movies, setMovies] = useState(initialMovies);
+function Browse({
+  watchlist,
+  setWatchlist,
+  movies,
+  addMovie,
+  deleteMovie,
+}) {
 
   const [selectedMovie, setSelectedMovie] = useState(null);
 
   const [search, setSearch] = useState("");
 
-  const [totalMovies, setTotalMovies] = useState(0);
+  const totalMovies = movies.length;
 
-  const [averageRating, setAverageRating] = useState(0);
+  const averageRating = movies.length
+    ? (
+        movies.reduce((sum, movie) => sum + Number(movie.rating), 0) /
+        movies.length
+      ).toFixed(1)
+    : "0";
 
-  useEffect(() => {
+  const handleDelete = async (id) => {
+    try {
+      await deleteMovie(id);
 
-    setTotalMovies(movies.length);
-
-    const avg =
-      movies.reduce((sum, movie) => sum + Number(movie.rating), 0) /
-      movies.length;
-
-    setAverageRating(avg.toFixed(1));
-
-  }, [movies]);
-
-  const addMovie = (movie) => {
-    setMovies([...movies, movie]);
-  };
-
-  const deleteMovie = (id) => {
-
-    setMovies(movies.filter(movie => movie.id !== id));
-
-    if (selectedMovie?.id === id) {
-      setSelectedMovie(null);
+      if (selectedMovie?.id === id) {
+        setSelectedMovie(null);
+      }
+    } catch (err) {
+      alert(
+        err.response?.data?.message ||
+          "Failed to delete movie. Make sure you are logged in."
+      );
     }
   };
 
@@ -99,7 +96,7 @@ function Browse({ watchlist, setWatchlist, movies: dbMovies }) {
       />
 
       <AIRecommendation
-        movies={dbMovies}
+        movies={movies}
         addToWatchlist={addToWatchlist}
       />
 
@@ -109,7 +106,7 @@ function Browse({ watchlist, setWatchlist, movies: dbMovies }) {
         movies={filteredMovies}
         setSelectedMovie={setSelectedMovie}
         addToWatchlist={addToWatchlist}
-        deleteMovie={deleteMovie}
+        deleteMovie={handleDelete}
       />
 
       <MovieDetail movie={selectedMovie} />

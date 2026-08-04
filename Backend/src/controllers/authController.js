@@ -1,5 +1,6 @@
 import * as AuthModel from "../models/authModel.js";
 import { generateToken } from "../utils/auth.js";
+import User from "../../data/user.js";
 
 const cookieOptions = {
   httpOnly: true,
@@ -25,8 +26,7 @@ export const registerUser = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Register error:", error);
-
+    console.error(error);
     return res.status(400).json({
       message: error.message,
     });
@@ -58,10 +58,38 @@ export const loginUser = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error("Login error:", error);
+    console.error(error);
 
     return res.status(500).json({
       message: error.message,
     });
   }
+};
+
+export const getCurrentUser = async (req, res) => {
+  try {
+    const user = await User.findById(req.user._id).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        error: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      data: user,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      error: error.message,
+    });
+  }
+};
+
+export const logoutUser = (req, res) => {
+  res.clearCookie("jwt-token", cookieOptions);
+
+  return res.status(200).json({
+    message: "Logged out successfully",
+  });
 };

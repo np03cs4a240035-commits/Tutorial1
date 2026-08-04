@@ -6,13 +6,11 @@ import cookieParser from "cookie-parser";
 import dbConnection from "./src/config/db.js";
 import movieRoutes from "./src/routes/movieRoutes.js";
 import authRoutes from "./src/routes/authRoutes.js";
-
+import aiRoutes from "./src/routes/aiRoutes.js";
 
 dotenv.config();
 
-
 const app = express();
-
 const PORT = process.env.PORT || 3001;
 
 // CORS
@@ -24,10 +22,7 @@ const allowedOrigins = [
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow Postman / requests without an origin
-      if (!origin) {
-        return callback(null, true);
-      }
+      if (!origin) return callback(null, true);
 
       if (allowedOrigins.includes(origin)) {
         return callback(null, true);
@@ -39,13 +34,12 @@ app.use(
   })
 );
 
-// Middleware
 app.use(express.json());
 app.use(cookieParser());
 
-// Health check
+// Health Route
 app.get("/health", (req, res) => {
-  res.status(200).json({
+  res.json({
     ok: true,
     message: "Backend is running",
   });
@@ -54,18 +48,18 @@ app.get("/health", (req, res) => {
 // Routes
 app.use(movieRoutes);
 app.use("/auth", authRoutes);
+app.use("/ai", aiRoutes);
 
-// Start server
+// Start Server
 async function startServer() {
   try {
     await dbConnection();
 
     app.listen(PORT, () => {
-      console.log(`Backend is running on port ${PORT}`);
+      console.log(`🚀 Server running on port ${PORT}`);
     });
-  } catch (error) {
-    console.error("Failed to start server:", error);
-    process.exit(1);
+  } catch (err) {
+    console.log(err);
   }
 }
 

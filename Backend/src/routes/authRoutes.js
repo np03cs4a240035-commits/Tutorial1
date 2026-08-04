@@ -1,6 +1,13 @@
 import { Router } from "express";
 
-import * as AuthController from "../controllers/authController.js";
+import {
+  registerUser,
+  loginUser,
+  logoutUser,
+  getCurrentUser,
+} from "../controllers/authController.js";
+
+import authenticate from "../middleware/auth.js";
 
 import {
   registerRules,
@@ -14,14 +21,18 @@ router.post(
   "/register",
   registerRules,
   handleAuthValidation,
-  AuthController.registerUser
+  registerUser
 );
 
 router.post(
   "/login",
   loginRules,
   handleAuthValidation,
-  AuthController.loginUser
+  loginUser
 );
+
+router.get("/me", authenticate, getCurrentUser);
+
+router.post("/logout", logoutUser);
 
 export default router;

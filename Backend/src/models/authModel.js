@@ -1,6 +1,8 @@
 import User from "../../data/user.js";
 import bcrypt from "bcrypt";
 
+
+
 export async function register(newUser) {
   const existingUser = await User.findOne({
     email: newUser.email,
@@ -30,4 +32,9 @@ export async function login(email, password) {
   }
 
   return user;
+}
+
+export const getUserById = async (id) => {
+  const user = await User.findById(id)
+  return user
 }

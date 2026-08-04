@@ -77,7 +77,7 @@ function AIRecommendation({ movies, addToWatchlist }) {
       )
       .join("\n");
 
-    return `User request: ${userPrompt}\n\nAvailable movies:\n${catalog}\n\nRecommend exactly 3 movies from the available movies listed above.`;
+    return `User request: ${userPrompt}\n\nAvailable movies:\n${catalog}\n\nRecommend exactly 6 movies from the available movies listed above.`;
   };
 
   const parseResponse = (text) => {
@@ -161,7 +161,7 @@ function AIRecommendation({ movies, addToWatchlist }) {
       <h2>✨ AI Movie Recommendation</h2>
 
       <p className="ai-subtitle">
-        Tell CineVault AI what you feel like watching and get 3
+        Tell CineVault AI what you feel like watching and get 6
         hand-picked picks from our catalog.
       </p>
 

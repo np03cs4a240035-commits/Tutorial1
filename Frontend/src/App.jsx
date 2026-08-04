@@ -7,6 +7,7 @@ import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 
 import { getMovies } from "./api/movieApi";
+import { logoutUser } from "./api/authApi";
 
 import "./App.css";
 
@@ -15,6 +16,14 @@ export default function App() {
   const [error, setError] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [watchlist, setWatchlist] = useState([]);
+  const [user, setUser] = useState(() => {
+    try {
+      const saved = localStorage.getItem("user");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  });
 
   useEffect(() => {
     document.title = "Movie Database";
@@ -35,6 +44,22 @@ export default function App() {
     loadMovies();
   }, []);
 
+  const handleLogin = (userData) => {
+    setUser(userData);
+    localStorage.setItem("user", JSON.stringify(userData));
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+    } catch (err) {
+      console.error("Logout error:", err);
+    }
+
+    setUser(null);
+    localStorage.removeItem("user");
+  };
+
   return (
     <BrowserRouter>
       <nav className="navbar">
@@ -49,13 +74,30 @@ export default function App() {
             ❤️ Watchlist ({watchlist.length})
           </Link>
 
-          <Link to="/login" className="nav-login">
-            🔐 Login
-          </Link>
+          {user ? (
+            <div className="nav-user">
+              <span className="nav-username">
+                💖 Hi, {user.name}
+              </span>
 
-          <Link to="/signup" className="nav-signup">
-            🎀 Sign Up
-          </Link>
+              <button
+                className="nav-logout"
+                onClick={handleLogout}
+              >
+                Logout
+              </button>
+            </div>
+          ) : (
+            <>
+              <Link to="/login" className="nav-login">
+                🔐 Login
+              </Link>
+
+              <Link to="/signup" className="nav-signup">
+                🎀 Sign Up
+              </Link>
+            </>
+          )}
         </div>
       </nav>
 
@@ -80,13 +122,20 @@ export default function App() {
             <Browse
               watchlist={watchlist}
               setWatchlist={setWatchlist}
+              movies={movies}
             />
           }
         />
 
-        <Route path="/login" element={<Login />} />
+        <Route
+          path="/login"
+          element={<Login onLogin={handleLogin} />}
+        />
 
-        <Route path="/signup" element={<Signup />} />
+        <Route
+          path="/signup"
+          element={<Signup onLogin={handleLogin} />}
+        />
 
         <Route
           path="/watchlist"

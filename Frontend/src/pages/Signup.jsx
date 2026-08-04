@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../api/authApi";
 
-export default function Signup() {
+export default function Signup({ onLogin }) {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -12,7 +12,6 @@ export default function Signup() {
   });
 
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -26,7 +25,6 @@ export default function Signup() {
     e.preventDefault();
 
     setError("");
-    setSuccess("");
     setLoading(true);
 
     try {
@@ -34,17 +32,15 @@ export default function Signup() {
 
       console.log("Signup response:", response);
 
-      setSuccess("Account created successfully! 🎀");
+      // Backend sets the cookie on register too, so log in right away
+      localStorage.setItem(
+        "user",
+        JSON.stringify(response.data)
+      );
 
-      setFormData({
-        name: "",
-        email: "",
-        password: "",
-      });
+      onLogin(response.data);
 
-      setTimeout(() => {
-        navigate("/login");
-      }, 1200);
+      navigate("/");
     } catch (err) {
       console.error("Signup error:", err);
 
@@ -75,18 +71,6 @@ export default function Signup() {
             }}
           >
             {error}
-          </p>
-        )}
-
-        {success && (
-          <p
-            style={{
-              color: "green",
-              textAlign: "center",
-              marginBottom: "15px",
-            }}
-          >
-            {success}
           </p>
         )}
 

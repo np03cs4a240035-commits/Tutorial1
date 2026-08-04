@@ -33,6 +33,12 @@ Format:
 `;
 
 export const generateAIResponse = async (prompt) => {
+  if (!process.env.GEMINI_API_KEY) {
+    throw new Error(
+      "GEMINI_API_KEY is not set. For local development add it to Backend/.env, and for production set it in your Render service Environment Variables."
+    );
+  }
+
   const response = await ai.models.generateContent({
     model: "gemini-3.6-flash",
     contents: prompt,

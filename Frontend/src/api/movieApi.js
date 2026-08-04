@@ -1,5 +1,5 @@
 import axios from "axios";
-const APIURL = import.meta.env.APIURL  || 'https://movie-database-5dt9.onrender.com'
+const APIURL = import.meta.env.VITE_APIURL  || 'https://movie-database-5dt9.onrender.com'
 
 const api = axios.create({
   baseURL: `${APIURL}`,

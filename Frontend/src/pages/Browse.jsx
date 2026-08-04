@@ -5,8 +5,9 @@ import initialMovies from "../data/movies";
 import MovieGrid from "../components/MovieGrid";
 import MovieDetail from "../components/MovieDetail";
 import AddMovieForm from "../components/AddMovieForm";
+import AIRecommendation from "../components/AIRecommendation";
 
-function Browse({ watchlist, setWatchlist }) {
+function Browse({ watchlist, setWatchlist, movies: dbMovies }) {
 
   const [movies, setMovies] = useState(initialMovies);
 
@@ -95,6 +96,11 @@ function Browse({ watchlist, setWatchlist }) {
         placeholder="🔍 Search movie..."
         value={search}
         onChange={(e) => setSearch(e.target.value)}
+      />
+
+      <AIRecommendation
+        movies={dbMovies}
+        addToWatchlist={addToWatchlist}
       />
 
       <AddMovieForm addMovie={addMovie} />

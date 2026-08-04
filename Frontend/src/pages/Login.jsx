@@ -2,7 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { loginUser } from "../api/authApi.js";
 
-export default function Login() {
+export default function Login({ onLogin }) {
   const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
@@ -27,30 +27,34 @@ export default function Login() {
     setIsLoading(true);
 
     try {
-      const data = await loginUser({
+      const response = await loginUser({
         email: formData.email,
         password: formData.password,
       });
 
-      console.log("Login successful:", data);
+      console.log("LOGIN RESPONSE:", response);
 
-      alert("🎉 Login successful!");
+      // Save user in localStorage
+      localStorage.setItem(
+        "user",
+        JSON.stringify(response.data)
+      );
 
-      // Go back to Browse page
+      // Update App state so navbar re-renders immediately
+      onLogin(response.data);
+
       navigate("/");
     } catch (err) {
-      console.error("Login error:", err);
+      console.error(err);
 
       if (err.response) {
         setError(
-          err.response.data?.message ||
-            err.response.data?.error ||
+          err.response.data.message ||
+            err.response.data.error ||
             "Login failed"
         );
       } else {
-        setError(
-          "Unable to connect to the server. Please try again."
-        );
+        setError("Unable to connect to the server.");
       }
     } finally {
       setIsLoading(false);

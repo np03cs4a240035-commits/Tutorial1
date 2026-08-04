@@ -42,6 +42,7 @@ app.get("/health", (req, res) => {
   res.json({
     ok: true,
     message: "Backend is running",
+    aiConfigured: Boolean(process.env.GEMINI_API_KEY),
   });
 });
 

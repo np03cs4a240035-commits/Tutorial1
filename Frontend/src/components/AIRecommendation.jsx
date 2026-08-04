@@ -274,11 +274,15 @@ function AIRecommendation({ movies, addToWatchlist }) {
             {recommendations.map((rec, index) => {
               const match = findMovie(rec);
 
+              const posterUrl =
+                match?.image ||
+                `https://placehold.co/300x400/FFE2E2/7A5C8D?text=${encodeURIComponent(
+                  rec.title || "Movie"
+                )}`;
+
               return (
                 <div key={index} className="ai-card">
-                  {match && (
-                    <img src={match.image} alt={rec.title} />
-                  )}
+                  <img src={posterUrl} alt={rec.title} />
 
                   <h3>{rec.title}</h3>
 
